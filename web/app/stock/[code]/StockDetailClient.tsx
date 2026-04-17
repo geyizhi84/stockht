@@ -3,12 +3,17 @@
 import { useState, useEffect, useRef } from 'react';
 import {
   ArrowLeft, TrendingUp, TrendingDown, BarChart3, Newspaper,
-  Bell, AlertTriangle, Target, Activity, ChevronDown, ExternalLink
+  Bell, AlertTriangle, Target, Activity
 } from 'lucide-react';
-import { formatPct, formatPrice, formatCap, priorityLabel, directionColor, directionIcon, type Signal, type NewsItem, type DailyPrice } from '@/lib/api';
+import { formatPct, formatPrice, formatCap, priorityLabel, type Signal, type NewsItem, type DailyPrice } from '@/lib/api';
 
-// ---- Mock Data: 中际旭创 300308 ----
+/* ================================================================
+   FT Origami Style — Stock Detail Page
+   Cream底 #FFF1E5 | Claret #990F3D | Teal #0F839C | Slate #333
+   无圆角 / 细线分隔 / 大留白 / MetricWeb Sans + Georgia serif
+   ================================================================ */
 
+// ---- Mock Data ----
 const MOCK_STOCK = {
   code: '300308', name: '中际旭创', market: 'SZ',
   industry_sw1: '通信', industry_sw2: '通信设备',
@@ -23,12 +28,9 @@ const MOCK_PRICES: DailyPrice[] = Array.from({ length: 60 }, (_, i) => {
   const base = 110 + i * 0.4 + Math.sin(i * 0.3) * 8;
   return {
     date: d.toISOString().split('T')[0],
-    open: base - Math.random() * 3,
-    high: base + Math.random() * 4,
-    low: base - Math.random() * 4,
-    close: base + (Math.random() - 0.45) * 3,
-    volume: 80 + Math.random() * 120,
-    turnover: 10 + Math.random() * 15,
+    open: base - Math.random() * 3, high: base + Math.random() * 4,
+    low: base - Math.random() * 4, close: base + (Math.random() - 0.45) * 3,
+    volume: 80 + Math.random() * 120, turnover: 10 + Math.random() * 15,
   };
 });
 
@@ -52,29 +54,21 @@ const MOCK_SIGNALS: Signal[] = [
 
 const MOCK_NEWS: NewsItem[] = [
   { id: 1, stock_id: 1, source: 'eastmoney', priority: 100, news_type: 'announcement',
-    title: '中际旭创：2025年年度报告（更正后）', publish_date: '2026-04-15', sentiment: 1,
-    event_tags: '["业绩超预期"]' },
+    title: '中际旭创：2025年年度报告（更正后）', publish_date: '2026-04-15', sentiment: 1, event_tags: '["业绩超预期"]' },
   { id: 2, stock_id: 1, source: 'eastmoney', priority: 80, news_type: 'news',
-    title: '800G光模块Q2订单有望超预期，CPO龙头受益AI算力扩张', publish_date: '2026-04-15', sentiment: 1,
-    event_tags: '["行业利好","订单超预期"]' },
+    title: '800G光模块Q2订单有望超预期，CPO龙头受益AI算力扩张', publish_date: '2026-04-15', sentiment: 1, event_tags: '["行业利好","订单超预期"]' },
   { id: 3, stock_id: 1, source: 'eastmoney', priority: 80, news_type: 'research',
-    title: '中金公司：上调中际旭创目标价至165元，维持买入评级', publish_date: '2026-04-14', sentiment: 1,
-    event_tags: '["研报上调"]' },
+    title: '中金公司：上调中际旭创目标价至165元，维持买入评级', publish_date: '2026-04-14', sentiment: 1, event_tags: '["研报上调"]' },
   { id: 4, stock_id: 1, source: 'eastmoney', priority: 50, news_type: 'news',
-    title: '英伟达CEO黄仁勋：下一代GPU对800G光模块需求将翻倍', publish_date: '2026-04-13', sentiment: 1,
-    event_tags: '["英伟达","需求增长"]' },
+    title: '英伟达CEO黄仁勋：下一代GPU对800G光模块需求将翻倍', publish_date: '2026-04-13', sentiment: 1, event_tags: '["英伟达","需求增长"]' },
   { id: 5, stock_id: 1, source: 'eastmoney', priority: 50, news_type: 'news',
-    title: 'CPO板块连续3日资金净流入，主力加仓光模块方向', publish_date: '2026-04-12', sentiment: 1,
-    event_tags: '["资金流入","板块联动"]' },
+    title: 'CPO板块连续3日资金净流入，主力加仓光模块方向', publish_date: '2026-04-12', sentiment: 1, event_tags: '["资金流入","板块联动"]' },
   { id: 6, stock_id: 1, source: 'eastmoney', priority: 50, news_type: 'news',
-    title: '华工科技发布1.6T光模块样品，行业竞争格局分析', publish_date: '2026-04-11', sentiment: 0,
-    event_tags: '["竞争格局","1.6T"]' },
+    title: '华工科技发布1.6T光模块样品，行业竞争格局分析', publish_date: '2026-04-11', sentiment: 0, event_tags: '["竞争格局","1.6T"]' },
   { id: 7, stock_id: 1, source: 'eastmoney', priority: 80, news_type: 'research',
-    title: '国泰君安：光模块行业2026年景气度持续，看好头部厂商份额提升', publish_date: '2026-04-10', sentiment: 1,
-    event_tags: '["行业景气"]' },
+    title: '国泰君安：光模块行业2026年景气度持续，看好头部厂商份额提升', publish_date: '2026-04-10', sentiment: 1, event_tags: '["行业景气"]' },
   { id: 8, stock_id: 1, source: 'eastmoney', priority: 50, news_type: 'news',
-    title: '中际旭创董秘：公司800G产品已批量出货，1.6T研发进展顺利', publish_date: '2026-04-09', sentiment: 1,
-    event_tags: '["产品进展","800G"]' },
+    title: '中际旭创董秘：公司800G产品已批量出货，1.6T研发进展顺利', publish_date: '2026-04-09', sentiment: 1, event_tags: '["产品进展","800G"]' },
 ];
 
 const MOCK_FINANCIAL = [
@@ -85,7 +79,6 @@ const MOCK_FINANCIAL = [
 ];
 
 interface Peer { code: string; name: string; price: number; pe_ttm: number; roe: number; revenue_yoy: number; market_cap: number; }
-
 const MOCK_PEERS: Peer[] = [
   { code: '300502', name: '新易盛', price: 78.5, pe_ttm: 32.1, roe: 18.5, revenue_yoy: 48.2, market_cap: 520 },
   { code: '688168', name: '联特科技', price: 112.3, pe_ttm: 45.2, roe: 14.8, revenue_yoy: 35.6, market_cap: 180 },
@@ -94,8 +87,16 @@ const MOCK_PEERS: Peer[] = [
   { code: '300394', name: '天孚通信', price: 98.5, pe_ttm: 35.8, roe: 20.1, revenue_yoy: 41.2, market_cap: 380 },
 ];
 
-// ---- Price Chart Component ----
-function PriceChart({ prices }: { prices: DailyPrice[] }) {
+// ---- FT Colors ----
+const FT = {
+  cream: '#FFF1E5', white: '#FFFFFF', slate: '#333333', mid: '#666666',
+  light: '#999999', oyster: '#F2E8DE', wheat: '#FDF6EC',
+  claret: '#990F3D', teal: '#0F839C', mandarin: '#FF883E',
+  up: '#CC0000', down: '#008800',
+};
+
+// ---- FT Price Chart ----
+function FTPriceChart({ prices }: { prices: DailyPrice[] }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -111,108 +112,151 @@ function PriceChart({ prices }: { prices: DailyPrice[] }) {
     ctx.scale(dpr, dpr);
 
     const w = rect.width, h = rect.height;
-    const pad = { top: 20, right: 60, bottom: 30, left: 10 };
-    const chartW = w - pad.left - pad.right;
-    const chartH = h - pad.top - pad.bottom;
-
+    const pad = { top: 16, right: 56, bottom: 24, left: 8 };
+    const cW = w - pad.left - pad.right;
+    const cH = h - pad.top - pad.bottom;
     const closes = prices.map(p => p.close);
     const minP = Math.min(...closes) * 0.995;
     const maxP = Math.max(...closes) * 1.005;
+    const range = maxP - minP;
 
-    // Grid
-    ctx.strokeStyle = '#f5f5f4';
-    ctx.lineWidth = 1;
+    // Background
+    ctx.fillStyle = FT.white;
+    ctx.fillRect(0, 0, w, h);
+
+    // Grid lines — FT subtle
+    ctx.strokeStyle = FT.oyster;
+    ctx.lineWidth = 0.5;
     for (let i = 0; i <= 4; i++) {
-      const y = pad.top + (chartH / 4) * i;
+      const y = pad.top + (cH / 4) * i;
       ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
-      ctx.fillStyle = '#a8a29e'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
-      ctx.fillText((maxP - (maxP - minP) * (i / 4)).toFixed(1), w - pad.right + 5, y + 4);
+      ctx.fillStyle = FT.light;
+      ctx.font = '11px MetricWeb, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText((maxP - range * (i / 4)).toFixed(1), w - pad.right + 6, y + 4);
     }
 
-    // 20MA
+    // MA20 — FT Teal
     if (closes.length >= 20) {
-      ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = FT.teal;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([]);
       ctx.beginPath();
       for (let i = 19; i < closes.length; i++) {
         const ma = closes.slice(i - 19, i + 1).reduce((a, b) => a + b, 0) / 20;
-        const x = pad.left + ((i / (closes.length - 1)) * chartW);
-        const y = pad.top + ((maxP - ma) / (maxP - minP)) * chartH;
+        const x = pad.left + (i / (closes.length - 1)) * cW;
+        const y = pad.top + ((maxP - ma) / range) * cH;
         i === 19 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
-      ctx.stroke(); ctx.setLineDash([]);
+      ctx.stroke();
     }
 
-    // 60MA
+    // MA60 — FT Mandarin
     if (closes.length >= 60) {
-      ctx.strokeStyle = '#8b5cf6'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = FT.mandarin;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 3]);
       ctx.beginPath();
       for (let i = 59; i < closes.length; i++) {
         const ma = closes.slice(i - 59, i + 1).reduce((a, b) => a + b, 0) / 60;
-        const x = pad.left + ((i / (closes.length - 1)) * chartW);
-        const y = pad.top + ((maxP - ma) / (maxP - minP)) * chartH;
+        const x = pad.left + (i / (closes.length - 1)) * cW;
+        const y = pad.top + ((maxP - ma) / range) * cH;
         i === 59 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
       }
-      ctx.stroke(); ctx.setLineDash([]);
-
-      // Support line
-      const ma60 = closes.slice(-60).reduce((a, b) => a + b, 0) / 60;
-      const y = pad.top + ((maxP - ma60) / (maxP - minP)) * chartH;
-      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 0.5; ctx.setLineDash([2, 4]);
-      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+      ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#dc2626'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'right';
-      ctx.fillText(`支撑 ¥${ma60.toFixed(1)}`, w - pad.right - 2, y - 4);
+
+      // Support label
+      const ma60 = closes.slice(-60).reduce((a, b) => a + b, 0) / 60;
+      const y = pad.top + ((maxP - ma60) / range) * cH;
+      ctx.fillStyle = FT.mandarin;
+      ctx.font = '10px MetricWeb, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText(`MA60 ${ma60.toFixed(1)}`, w - pad.right - 2, y - 4);
     }
 
     // Candlesticks
-    const barW = chartW / closes.length;
+    const barW = cW / closes.length;
     for (let i = 0; i < prices.length; i++) {
       const p = prices[i];
-      const x = pad.left + (i / (closes.length - 1)) * chartW;
-      const color = i > 0 && p.close >= prices[i - 1].close ? '#dc2626' : '#16a34a';
-      const highY = pad.top + ((maxP - p.high) / (maxP - minP)) * chartH;
-      const lowY = pad.top + ((maxP - p.low) / (maxP - minP)) * chartH;
-      ctx.strokeStyle = color; ctx.lineWidth = 1;
+      const x = pad.left + (i / (closes.length - 1)) * cW;
+      const color = i > 0 && p.close >= prices[i - 1].close ? FT.up : FT.down;
+      const highY = pad.top + ((maxP - p.high) / range) * cH;
+      const lowY = pad.top + ((maxP - p.low) / range) * cH;
+      ctx.strokeStyle = color; ctx.lineWidth = 0.8;
       ctx.beginPath(); ctx.moveTo(x, highY); ctx.lineTo(x, lowY); ctx.stroke();
-      const openY = pad.top + ((maxP - p.open) / (maxP - minP)) * chartH;
-      const closeY = pad.top + ((maxP - p.close) / (maxP - minP)) * chartH;
+      const openY = pad.top + ((maxP - p.open) / range) * cH;
+      const closeY = pad.top + ((maxP - p.close) / range) * cH;
       ctx.fillStyle = color;
-      ctx.fillRect(x - barW * 0.3, Math.min(openY, closeY), barW * 0.6, Math.max(Math.abs(closeY - openY), 1));
+      ctx.fillRect(x - barW * 0.28, Math.min(openY, closeY), barW * 0.56, Math.max(Math.abs(closeY - openY), 0.8));
     }
 
-    // Current price line
-    const lastPrice = closes[closes.length - 1];
-    const isUp = closes.length >= 2 && lastPrice >= closes[closes.length - 2];
-    const curY = pad.top + ((maxP - lastPrice) / (maxP - minP)) * chartH;
-    ctx.strokeStyle = isUp ? '#dc2626' : '#16a34a'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]);
+    // Current price — FT Claret keyline
+    const lastP = closes[closes.length - 1];
+    const isUp = closes.length >= 2 && lastP >= closes[closes.length - 2];
+    const curY = pad.top + ((maxP - lastP) / range) * cH;
+    ctx.strokeStyle = FT.claret; ctx.lineWidth = 0.8; ctx.setLineDash([3, 2]);
     ctx.beginPath(); ctx.moveTo(pad.left, curY); ctx.lineTo(w - pad.right, curY); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = isUp ? '#dc2626' : '#16a34a';
-    ctx.fillRect(w - pad.right, curY - 9, pad.right, 18);
-    ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'left';
-    ctx.fillText(lastPrice.toFixed(2), w - pad.right + 4, curY + 4);
+    // Label
+    ctx.fillStyle = FT.claret;
+    ctx.fillRect(w - pad.right, curY - 8, pad.right, 16);
+    ctx.fillStyle = FT.white; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(lastP.toFixed(2), w - pad.right + 4, curY + 3.5);
   }, [prices]);
 
-  return <canvas ref={canvasRef} className="w-full h-64" />;
+  return <canvas ref={canvasRef} className="w-full" style={{height: 220}} />;
 }
 
-// ---- Signal Card ----
-function SignalCard({ signal }: { signal: Signal }) {
-  const dirClass = signal.direction === 'bullish' ? 'signal-bullish' : signal.direction === 'bearish' ? 'signal-bearish' : 'signal-neutral';
+// ---- FT Tabs ----
+function FTTabBar({ active, onChange }: { active: string; onChange: (t: string) => void }) {
+  const tabs = [
+    { id: 'signals', label: '信号', icon: Target, count: 5 },
+    { id: 'news', label: '资讯', icon: Newspaper, count: 8 },
+    { id: 'financial', label: '财务', icon: BarChart3 },
+    { id: 'peers', label: '同行', icon: Activity },
+  ];
   return (
-    <div className={`${dirClass} rounded-lg p-3 space-y-1.5`}>
-      <div className="flex items-center justify-between">
+    <div className="flex border-b border-[var(--ft-oyster)] bg-[var(--ft-cream)]">
+      {tabs.map(t => (
+        <button key={t.id} onClick={() => onChange(t.id)}
+          className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-[var(--fs-small)] transition-colors relative
+            ${active === t.id ? 'font-semibold text-[var(--ft-slate)]' : 'text-[var(--ft-light-gray)] hover:text-[var(--ft-mid-gray)]'}`}>
+          <t.icon className="w-3.5 h-3.5" />
+          {t.label}
+          {t.count != null && (
+            <span className={`text-[10px] ml-0.5 ${active === t.id ? 'text-[var(--ft-claret)] font-bold' : 'text-[var(--ft-light-gray)]'}`}>
+              {t.count}
+            </span>
+          )}
+          {active === t.id && <span className="absolute bottom-0 left-4 right-4 h-[3px] bg-[var(--ft-claret)]" />}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ---- Signal Card (FT) ----
+function FTSignalCard({ signal }: { signal: Signal }) {
+  const isBull = signal.direction === 'bullish';
+  return (
+    <div className={`${isBull ? 'signal-bullish' : 'signal-bearish'} border-b border-[var(--ft-oyster)] last:border-0`}>
+      <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-2">
-          <span className={`text-base font-bold ${directionColor(signal.direction)}`}>{directionIcon(signal.direction)}</span>
-          <span className="font-medium text-sm">{signal.metric_name}</span>
+          <span className={`text-[var(--fs-micro)] font-bold ${isBull ? 'text-up' : 'text-down'}`}>
+            {isBull ? '▲' : '▼'}
+          </span>
+          <span className="text-[var(--fs-small)] font-semibold text-[var(--ft-slate)]">{signal.metric_name}</span>
         </div>
         <div className="flex items-center gap-2">
-          {signal.push_score >= 100 && <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />}
-          <span className="text-xs text-stone-400">评分 {signal.push_score}</span>
+          {signal.push_score >= 100 && (
+            <span className="text-[10px] font-bold bg-[var(--ft-claret)] text-white px-1.5 py-0.5">紧急</span>
+          )}
+          <span className="text-[var(--fs-micro)] text-[var(--ft-light-gray)] font-mono">{signal.push_score}</span>
         </div>
       </div>
-      <p className="text-sm text-stone-700">{signal.description}</p>
-      <div className="flex items-center gap-3 text-xs text-stone-400">
+      <p className="text-[var(--fs-small)] text-[var(--ft-mid-gray)] leading-relaxed mb-1.5">{signal.description}</p>
+      <div className="flex items-center gap-3 text-[var(--fs-micro)] text-[var(--ft-light-gray)]">
         <span>{signal.signal_date}</span>
         {signal.distance_pct > 0 && <span>距关键位 {signal.distance_pct.toFixed(1)}%</span>}
       </div>
@@ -220,37 +264,40 @@ function SignalCard({ signal }: { signal: Signal }) {
   );
 }
 
-// ---- News Item ----
-function NewsItemRow({ item }: { item: NewsItem }) {
+// ---- News Item (FT) ----
+function FTNewsItem({ item }: { item: NewsItem }) {
   const pl = priorityLabel(item.priority);
   let tags: string[] = [];
   try { tags = item.event_tags ? JSON.parse(item.event_tags) : []; } catch {}
+  const typeLabel = item.news_type === 'announcement' ? '公告' : item.news_type === 'research' ? '研报' : '新闻';
   return (
-    <div className="flex items-start gap-3 py-3 border-b border-stone-50 last:border-0">
-      <span className={`${pl.cls} text-xs font-bold px-1.5 py-0.5 rounded shrink-0 mt-0.5`}>{pl.text}</span>
-      <div className="flex-1 min-w-0">
-        <div className="text-sm leading-relaxed">{item.title}</div>
-        <div className="flex items-center gap-3 mt-1 text-xs text-stone-400">
-          <span>{item.publish_date.slice(5)}</span>
-          <span>{item.news_type === 'announcement' ? '公告' : item.news_type === 'research' ? '研报' : '新闻'}</span>
-        </div>
-        {tags.length > 0 && (
-          <div className="flex gap-1.5 mt-1.5 flex-wrap">
-            {tags.map((tag) => <span key={tag} className="bg-stone-100 text-stone-500 text-xs px-2 py-0.5 rounded-full">{tag}</span>)}
+    <div className="px-4 py-3 border-b border-[var(--ft-oyster)] last:border-0 hover:bg-[var(--ft-wheat)] transition-colors">
+      <div className="flex items-start gap-3">
+        <span className={`${pl.cls} shrink-0 mt-0.5 text-center`}>{pl.text}</span>
+        <div className="flex-1 min-w-0">
+          <p className="text-[var(--fs-small)] text-[var(--ft-slate)] leading-relaxed">{item.title}</p>
+          <div className="flex items-center gap-3 mt-1.5 text-[var(--ft-micro)] text-[var(--ft-light-gray)]">
+            <span>{item.publish_date.slice(5)}</span>
+            <span>{typeLabel}</span>
           </div>
-        )}
+          {tags.length > 0 && (
+            <div className="flex gap-1.5 mt-1.5 flex-wrap">
+              {tags.map(tag => <span key={tag} className="ft-tag">{tag}</span>)}
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-// ---- Financial Table ----
-function FinancialTable({ data }: { data: typeof MOCK_FINANCIAL }) {
+// ---- Financial Table (FT) ----
+function FTFinancialTable({ data }: { data: typeof MOCK_FINANCIAL }) {
   const metrics = [
     { label: '营收(亿)', key: 'revenue' as const, fmt: (v: number) => v.toFixed(1) },
     { label: '净利润(亿)', key: 'net_profit' as const, fmt: (v: number) => v.toFixed(1) },
     { label: '营收同比', key: 'revenue_yoy' as const, fmt: formatPct, color: true },
-    { label: '净利润同比', key: 'net_profit_yoy' as const, fmt: formatPct, color: true },
+    { label: '净利同比', key: 'net_profit_yoy' as const, fmt: formatPct, color: true },
     { label: '毛利率', key: 'gross_margin' as const, fmt: (v: number) => v.toFixed(1) + '%' },
     { label: 'ROE', key: 'roe' as const, fmt: (v: number) => v.toFixed(1) + '%' },
     { label: 'EPS', key: 'eps' as const, fmt: (v: number) => v.toFixed(2) },
@@ -258,22 +305,22 @@ function FinancialTable({ data }: { data: typeof MOCK_FINANCIAL }) {
   ];
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full text-[var(--fs-small)]">
         <thead>
-          <tr className="border-b border-stone-200">
-            <th className="text-left py-2 pr-4 text-stone-400 font-medium text-xs">指标</th>
-            {data.map(d => <th key={d.report_period} className="text-right py-2 px-3 font-medium text-xs text-stone-500">{d.report_period}</th>)}
+          <tr className="border-b-2 border-[var(--ft-oyster)]">
+            <th className="text-left py-2 pr-4 text-[var(--ft-light-gray)] font-semibold text-[var(--fs-micro)] uppercase tracking-wide">指标</th>
+            {data.map(d => <th key={d.report_period} className="text-right py-2 px-3 font-semibold text-[var(--fs-micro)] text-[var(--ft-mid-gray)]">{d.report_period}</th>)}
           </tr>
         </thead>
         <tbody>
           {metrics.map(m => (
-            <tr key={m.key} className="border-b border-stone-50">
-              <td className="py-2 pr-4 text-stone-500">{m.label}</td>
+            <tr key={m.key} className="border-b border-[var(--ft-oyster)] hover:bg-[var(--ft-wheat)] transition-colors">
+              <td className="py-2.5 pr-4 text-[var(--ft-mid-gray)]">{m.label}</td>
               {data.map(d => {
                 const val = d[m.key];
                 return (
-                  <td key={d.report_period} className="text-right py-2 px-3 font-mono">
-                    {m.color ? <span className={val >= 0 ? 'text-red-600' : 'text-green-600'}>{m.fmt(val)}</span> : m.fmt(val)}
+                  <td key={d.report_period} className="text-right py-2.5 px-3 font-mono text-[var(--ft-slate)]">
+                    {m.color ? <span className={val >= 0 ? 'text-up' : 'text-down'}>{m.fmt(val)}</span> : m.fmt(val)}
                   </td>
                 );
               })}
@@ -285,37 +332,38 @@ function FinancialTable({ data }: { data: typeof MOCK_FINANCIAL }) {
   );
 }
 
-// ---- Peer Comparison ----
-function PeerCompare({ peers, target }: { peers: Peer[]; target: typeof MOCK_STOCK }) {
+// ---- Peer Comparison (FT) ----
+function FTPeerCompare({ peers, target }: { peers: Peer[]; target: typeof MOCK_STOCK }) {
   const all: (Peer & { isTarget: boolean })[] = [
     { ...target, revenue_yoy: MOCK_FINANCIAL[0].revenue_yoy, isTarget: true },
     ...peers.map(p => ({ ...p, isTarget: false })),
   ];
   return (
     <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+      <table className="w-full text-[var(--fs-small)]">
         <thead>
-          <tr className="border-b border-stone-200">
-            <th className="text-left py-2 pr-4 text-stone-400 font-medium text-xs">公司</th>
-            <th className="text-right py-2 px-2 text-stone-400 font-medium text-xs">现价</th>
-            <th className="text-right py-2 px-2 text-stone-400 font-medium text-xs">PE</th>
-            <th className="text-right py-2 px-2 text-stone-400 font-medium text-xs">ROE</th>
-            <th className="text-right py-2 px-2 text-stone-400 font-medium text-xs">营收增速</th>
-            <th className="text-right py-2 px-2 text-stone-400 font-medium text-xs">市值(亿)</th>
+          <tr className="border-b-2 border-[var(--ft-oyster)]">
+            <th className="text-left py-2 pr-4 text-[var(--ft-light-gray)] font-semibold text-[var(--fs-micro)] uppercase tracking-wide">公司</th>
+            <th className="text-right py-2 px-2 text-[var(--ft-light-gray)] font-semibold text-[var(--fs-micro)]">现价</th>
+            <th className="text-right py-2 px-2 text-[var(--ft-light-gray)] font-semibold text-[var(--fs-micro)]">PE</th>
+            <th className="text-right py-2 px-2 text-[var(--ft-light-gray)] font-semibold text-[var(--fs-micro)]">ROE</th>
+            <th className="text-right py-2 px-2 text-[var(--ft-light-gray)] font-semibold text-[var(--fs-micro)]">营收增速</th>
+            <th className="text-right py-2 px-2 text-[var(--ft-light-gray)] font-semibold text-[var(--fs-micro)]">市值</th>
           </tr>
         </thead>
         <tbody>
           {all.map(p => (
-            <tr key={p.code} className={`border-b border-stone-50 ${p.isTarget ? 'bg-blue-50/50 font-medium' : ''}`}>
-              <td className="py-2.5 pr-4">
-                {p.name}<span className="text-stone-400 text-xs ml-1.5 font-mono">{p.code}</span>
-                {p.isTarget && <span className="ml-2 text-xs bg-blue-100 text-blue-600 px-1.5 py-0.5 rounded">当前</span>}
+            <tr key={p.code} className={`border-b border-[var(--ft-oyster)] transition-colors ${p.isTarget ? 'bg-[var(--ft-wheat)] font-semibold' : 'hover:bg-[var(--ft-wheat)]'}`}>
+              <td className="py-2.5 pr-4 text-[var(--ft-slate)]">
+                {p.name}
+                <span className="text-[var(--ft-light-gray)] text-[var(--fs-micro)] ml-1.5 font-mono">{p.code}</span>
+                {p.isTarget && <span className="ml-2 text-[10px] bg-[var(--ft-claret)] text-white px-1.5 py-0.5 font-semibold">当前</span>}
               </td>
               <td className="text-right py-2.5 px-2 font-mono">{p.price.toFixed(2)}</td>
               <td className="text-right py-2.5 px-2 font-mono">{p.pe_ttm.toFixed(1)}</td>
               <td className="text-right py-2.5 px-2 font-mono">{p.roe.toFixed(1)}%</td>
-              <td className={`text-right py-2.5 px-2 font-mono ${p.revenue_yoy >= 0 ? 'text-red-600' : 'text-green-600'}`}>{formatPct(p.revenue_yoy)}</td>
-              <td className="text-right py-2.5 px-2 font-mono">{p.market_cap}</td>
+              <td className={`text-right py-2.5 px-2 font-mono ${p.revenue_yoy >= 0 ? 'text-up' : 'text-down'}`}>{formatPct(p.revenue_yoy)}</td>
+              <td className="text-right py-2.5 px-2 font-mono">{p.market_cap}亿</td>
             </tr>
           ))}
         </tbody>
@@ -324,118 +372,139 @@ function PeerCompare({ peers, target }: { peers: Peer[]; target: typeof MOCK_STO
   );
 }
 
-// ---- Tabs ----
-function TabBar({ active, onChange }: { active: string; onChange: (t: string) => void }) {
-  const tabs = [
-    { id: 'signals', label: '信号', icon: Target, count: 5 },
-    { id: 'news', label: '资讯', icon: Newspaper, count: 8 },
-    { id: 'financial', label: '财务', icon: BarChart3 },
-    { id: 'peers', label: '同行', icon: Activity },
-  ];
-  return (
-    <div className="flex border-b border-stone-200 bg-white sticky top-0 z-10">
-      {tabs.map(t => (
-        <button key={t.id} onClick={() => onChange(t.id)}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium transition-colors relative ${active === t.id ? 'text-stone-900' : 'text-stone-400 hover:text-stone-600'}`}>
-          <t.icon className="w-4 h-4" />{t.label}
-          {t.count && <span className={`text-xs px-1.5 py-0.5 rounded-full ${active === t.id ? 'bg-stone-900 text-white' : 'bg-stone-100 text-stone-500'}`}>{t.count}</span>}
-          {active === t.id && <span className="absolute bottom-0 left-1/4 right-1/4 h-0.5 bg-stone-900 rounded-full" />}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// ---- Main ----
+// ---- Main Component ----
 export default function StockDetailClient({ code }: { code: string }) {
   const [tab, setTab] = useState('signals');
   const stock = MOCK_STOCK;
   const isUp = stock.price_change_pct >= 0;
 
+  const highPrioritySignals = MOCK_SIGNALS.filter(s => s.push_score >= 80);
+
   return (
-    <div className="min-h-screen bg-stone-50">
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-stone-200">
-        <div className="max-w-3xl mx-auto px-4 h-12 flex items-center gap-3">
-          <a href="/" className="flex items-center gap-1 text-stone-500 hover:text-stone-700"><ArrowLeft className="w-5 h-5" /></a>
-          <span className="font-bold">{stock.name}</span>
-          <span className="text-stone-400 font-mono text-sm">{stock.code}</span>
+    <div className="min-h-screen bg-[var(--ft-cream)]">
+      {/* ---- Top Bar ---- */}
+      <header className="sticky top-0 z-40 bg-[var(--ft-white)] border-b border-[var(--ft-oyster)]">
+        <div className="mx-auto flex items-center gap-3 h-12 px-[var(--gutter)]" style={{maxWidth:'var(--max-width)'}}>
+          <a href="/" className="text-[var(--ft-light-gray)] hover:text-[var(--ft-slate)] transition-colors">
+            <ArrowLeft className="w-4 h-4" />
+          </a>
+          <span className="font-semibold text-[var(--ft-slate)]">{stock.name}</span>
+          <span className="text-[var(--ft-light-gray)] text-[var(--fs-micro)] font-mono">{stock.code}</span>
+          <span className="text-[var(--ft-light-gray)] text-[var(--fs-micro)]">{stock.market}</span>
         </div>
       </header>
 
-      <main className="max-w-3xl mx-auto px-4 py-3 space-y-3">
-        {/* Price Header */}
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
-          <div className="flex items-end justify-between mb-3">
-            <div>
-              <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-bold font-mono">¥{stock.price.toFixed(2)}</span>
-                <span className={`text-lg font-semibold flex items-center gap-1 ${isUp ? 'text-red-600' : 'text-green-600'}`}>
-                  {isUp ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}{formatPct(stock.price_change_pct)}
-                </span>
-              </div>
-              <div className="text-xs text-stone-400 mt-1">{stock.price_date} 收盘</div>
+      <main className="mx-auto px-[var(--gutter)] py-5 space-y-5" style={{maxWidth:'var(--max-width)'}}>
+
+        {/* ---- Price Hero ---- */}
+        <section>
+          <div className="flex items-baseline justify-between mb-1">
+            <div className="flex items-baseline gap-3">
+              <span className="text-[32px] font-bold font-mono text-[var(--ft-slate)] leading-none">
+                ¥{stock.price.toFixed(2)}
+              </span>
+              <span className={`text-lg font-semibold flex items-center gap-1 ${isUp ? 'text-up' : 'text-down'}`}>
+                {isUp ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+                {formatPct(stock.price_change_pct)}
+              </span>
             </div>
-            <div className="text-right"><div className="text-xs text-stone-400">市值</div><div className="font-semibold">{formatCap(stock.market_cap)}</div></div>
+            <div className="text-right">
+              <div className="text-[var(--ft-micro)] text-[var(--ft-light-gray)] uppercase">市值</div>
+              <div className="font-semibold text-[var(--ft-slate)]">{formatCap(stock.market_cap)}</div>
+            </div>
           </div>
-          <div className="grid grid-cols-4 gap-2">
+          <div className="text-[var(--ft-micro)] text-[var(--ft-light-gray)]">{stock.price_date} 收盘</div>
+
+          {/* Metric Grid — FT 4-col */}
+          <div className="grid grid-cols-4 border border-[var(--ft-oyster)] bg-[var(--ft-white)] mt-4">
             {[
-              { label: 'PE(TTM)', value: stock.pe_ttm.toFixed(1) + 'x', sub: '行业中位32x' },
-              { label: 'PB', value: stock.pb.toFixed(1) + 'x', sub: '行业中位5.8x' },
-              { label: 'ROE', value: stock.roe.toFixed(1) + '%', sub: '行业中位16%' },
-              { label: '营收增速', value: formatPct(MOCK_FINANCIAL[0].revenue_yoy), sub: '行业中位28%' },
-            ].map(m => (
-              <div key={m.label} className="bg-stone-50 rounded-lg p-2.5 text-center">
-                <div className="text-xs text-stone-400">{m.label}</div>
-                <div className="font-semibold font-mono text-base mt-0.5">{m.value}</div>
-                <div className="text-xs text-stone-400 mt-0.5">{m.sub}</div>
+              { label: 'PE (TTM)', value: stock.pe_ttm.toFixed(1) + 'x', sub: '行业中位 32x' },
+              { label: 'PB', value: stock.pb.toFixed(1) + 'x', sub: '行业中位 5.8x' },
+              { label: 'ROE', value: stock.roe.toFixed(1) + '%', sub: '行业中位 16%' },
+              { label: '营收增速', value: formatPct(MOCK_FINANCIAL[0].revenue_yoy), sub: '行业中位 28%' },
+            ].map((m, i) => (
+              <div key={m.label} className={`py-3 px-3 text-center ${i < 3 ? 'border-r border-[var(--ft-oyster)]' : ''}`}>
+                <div className="text-[var(--fs-micro)] text-[var(--ft-light-gray)] uppercase tracking-wide">{m.label}</div>
+                <div className="font-semibold font-mono text-base text-[var(--ft-slate)] mt-0.5">{m.value}</div>
+                <div className="text-[var(--ft-micro)] text-[var(--ft-light-gray)] mt-0.5">{m.sub}</div>
               </div>
             ))}
           </div>
-          <div className="flex gap-1.5 mt-3 flex-wrap">
-            {stock.concepts.map(c => <span key={c} className="bg-stone-100 text-stone-500 text-xs px-2 py-1 rounded-full">{c}</span>)}
-          </div>
-        </div>
 
-        {/* Chart */}
-        <div className="bg-white rounded-xl border border-stone-200 p-4">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium">K线走势 (60日)</span>
-            <div className="flex items-center gap-3 text-xs text-stone-400">
-              <span className="flex items-center gap-1"><span className="w-4 border-t-2 border-dashed border-yellow-500 inline-block" /> MA20</span>
-              <span className="flex items-center gap-1"><span className="w-4 border-t-2 border-dashed border-purple-500 inline-block" /> MA60</span>
+          {/* Concept Tags */}
+          <div className="flex gap-2 mt-3 flex-wrap">
+            {stock.concepts.map(c => <span key={c} className="ft-tag">{c}</span>)}
+          </div>
+        </section>
+
+        {/* ---- Chart ---- */}
+        <section className="bg-[var(--ft-white)] border border-[var(--ft-oyster)]">
+          <div className="px-4 pt-3 pb-1 flex items-center justify-between">
+            <span className="text-[var(--fs-small)] font-semibold text-[var(--ft-slate)]">K线走势 · 60日</span>
+            <div className="flex items-center gap-4 text-[var(--fs-micro)] text-[var(--ft-light-gray)]">
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block w-4 h-[2px]" style={{background: FT.teal}} />
+                <span>MA20</span>
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="inline-block w-4 h-[2px] border-t-2 border-dashed" style={{borderColor: FT.mandarin}} />
+                <span>MA60</span>
+              </span>
             </div>
           </div>
-          <PriceChart prices={MOCK_PRICES} />
-        </div>
-
-        {/* Key Signals Banner */}
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-          <div className="flex items-center gap-2 mb-2">
-            <Target className="w-4 h-4 text-amber-600" />
-            <span className="font-medium text-sm text-amber-800">今日关键信号</span>
-            <span className="bg-amber-200 text-amber-800 text-xs px-1.5 py-0.5 rounded-full font-bold">{MOCK_SIGNALS.filter(s => s.push_score >= 80).length}条高优</span>
+          <div className="px-2 pb-2">
+            <FTPriceChart prices={MOCK_PRICES} />
           </div>
-          <div className="space-y-2">
-            {MOCK_SIGNALS.filter(s => s.push_score >= 80).map(s => (
-              <div key={s.id} className="flex items-start gap-2">
-                <span className={`text-sm font-bold mt-0.5 ${directionColor(s.direction)}`}>{directionIcon(s.direction)}</span>
-                <span className="text-sm text-amber-900">{s.description}</span>
+        </section>
+
+        {/* ---- Key Signals Banner (FT Claret) ---- */}
+        {highPrioritySignals.length > 0 && (
+          <section className="border border-[var(--ft-claret)] bg-[var(--ft-wheat)]">
+            <div className="px-4 py-2.5 flex items-center gap-2 border-b border-[var(--ft-claret)]">
+              <Target className="w-3.5 h-3.5 text-[var(--ft-claret)]" />
+              <span className="text-[var(--fs-small)] font-semibold text-[var(--ft-claret)]">今日关键信号</span>
+              <span className="text-[var(--fs-micro)] text-[var(--ft-claret)] ml-auto">{highPrioritySignals.length}条高优</span>
+            </div>
+            <div className="divide-y divide-[var(--ft-oyster)]">
+              {highPrioritySignals.map(s => (
+                <div key={s.id} className="px-4 py-2.5 flex items-start gap-2.5">
+                  <span className={`text-sm font-bold mt-0.5 shrink-0 ${s.direction === 'bullish' ? 'text-up' : 'text-down'}`}>
+                    {s.direction === 'bullish' ? '▲' : '▼'}
+                  </span>
+                  <span className="text-[var(--fs-small)] text-[var(--ft-slate)] leading-relaxed">{s.description}</span>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ---- Tabs Content ---- */}
+        <section className="bg-[var(--ft-white)] border border-[var(--ft-oyster)]">
+          <FTTabBar active={tab} onChange={setTab} />
+          <div className="min-h-[300px]">
+            {tab === 'signals' && MOCK_SIGNALS.map(s => <FTSignalCard key={s.id} signal={s} />)}
+            {tab === 'news' && MOCK_NEWS.map(n => <FTNewsItem key={n.id} item={n} />)}
+            {tab === 'financial' && (
+              <div className="p-4">
+                <FTFinancialTable data={MOCK_FINANCIAL} />
               </div>
-            ))}
+            )}
+            {tab === 'peers' && (
+              <div className="p-4">
+                <FTPeerCompare peers={MOCK_PEERS} target={stock} />
+              </div>
+            )}
           </div>
-        </div>
+        </section>
 
-        {/* Tabs */}
-        <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
-          <TabBar active={tab} onChange={setTab} />
-          <div className="p-4">
-            {tab === 'signals' && MOCK_SIGNALS.map(s => <SignalCard key={s.id} signal={s} />)}
-            {tab === 'news' && MOCK_NEWS.map(n => <NewsItemRow key={n.id} item={n} />)}
-            {tab === 'financial' && <FinancialTable data={MOCK_FINANCIAL} />}
-            {tab === 'peers' && <PeerCompare peers={MOCK_PEERS} target={stock} />}
-          </div>
-        </div>
       </main>
+
+      {/* ---- Footer ---- */}
+      <footer className="border-t border-[var(--ft-oyster)] mt-6">
+        <div className="mx-auto px-[var(--gutter)] py-4 text-[var(--ft-micro)] text-[var(--ft-light-gray)]" style={{maxWidth:'var(--max-width)'}}>
+          {stock.name} · {stock.industry_sw1} · {stock.industry_sw2}
+        </div>
+      </footer>
     </div>
   );
 }

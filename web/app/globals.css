@@ -1,49 +1,182 @@
 @import "tailwindcss";
 
-:root {
-  --bg-primary: #fafaf9;
-  --bg-card: #ffffff;
-  --bg-hover: #f5f5f4;
-  --bg-bearish: #fef2f2;
-  --bg-bullish: #f0fdf4;
-  
-  --text-primary: #1c1917;
-  --text-secondary: #78716c;
-  --text-muted: #a8a29e;
-  
-  --border: #e7e5e4;
-  --border-light: #f5f5f4;
-  
-  --accent-red: #dc2626;
-  --accent-green: #16a34a;
-  --accent-blue: #2563eb;
-  --accent-amber: #d97706;
-  --accent-purple: #7c3aed;
-  
-  --s-priority: #dc2626;
-  --a-priority: #2563eb;
-  --b-priority: #d97706;
-  --c-priority: #78716c;
+/* === FT Origami Design System — A股投研情报 === */
+
+@font-face {
+  font-family: 'MetricWeb';
+  src: url('/fonts/MetricWeb-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
 }
+@font-face {
+  font-family: 'MetricWeb';
+  src: url('/fonts/MetricWeb-Semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* FT Palette */
+  --ft-cream:     #FFF1E5;
+  --ft-white:     #FFFFFF;
+  --ft-slate:     #333333;
+  --ft-mid-gray:  #666666;
+  --ft-light-gray:#999999;
+  --ft-oyster:    #F2E8DE;
+  --ft-wheat:     #FDF6EC;
+  --ft-claret:    #990F3D;
+  --ft-teal:      #0F839C;
+  --ft-mandarin:  #FF883E;
+  --ft-pink:      #FFD7BB;
+  --ft-black:     #0D1117;
+
+  /* A股语义色 */
+  --stock-up:     #CC0000;
+  --stock-down:   #008800;
+  --stock-flat:   #666666;
+
+  /* Layout */
+  --max-width:    740px;
+  --gutter:       20px;
+
+  /* Type Scale */
+  --fs-headline:  28px;
+  --fs-title:     20px;
+  --fs-body:      16px;
+  --fs-small:     14px;
+  --fs-micro:     12px;
+}
+
+/* ---- Base ---- */
+* { box-sizing: border-box; }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans SC", sans-serif;
-  background: var(--bg-primary);
-  color: var(--text-primary);
+  margin: 0;
+  font-family: 'MetricWeb', -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--ft-slate);
+  background: var(--ft-cream);
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; }
+/* FT Georgia serif for long-form content */
+.font-serif-ft {
+  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 3px; }
+::-webkit-scrollbar-thumb { background: var(--ft-oyster); border-radius: 2px; }
 
-/* Priority badges */
-.priority-s { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; }
-.priority-a { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
-.priority-b { background: #fffbeb; color: #d97706; border: 1px solid #fde68a; }
-.priority-c { background: #f5f5f4; color: #78716c; border: 1px solid #e7e5e4; }
+/* ---- Priority Badges ---- */
+.priority-s {
+  background: var(--ft-claret); color: var(--ft-white);
+  font-weight: 600; font-size: 11px; padding: 1px 6px; border-radius: 2px;
+  letter-spacing: 0.5px;
+}
+.priority-a {
+  background: var(--ft-teal); color: var(--ft-white);
+  font-weight: 600; font-size: 11px; padding: 1px 6px; border-radius: 2px;
+}
+.priority-b {
+  background: var(--ft-oyster); color: var(--ft-slate);
+  font-weight: 600; font-size: 11px; padding: 1px 6px; border-radius: 2px;
+}
+.priority-c {
+  background: transparent; color: var(--ft-light-gray);
+  font-weight: 600; font-size: 11px; padding: 1px 6px; border-radius: 2px;
+  border: 1px solid var(--ft-oyster);
+}
 
-/* Signal direction */
-.signal-bullish { border-left: 3px solid #16a34a; background: #f0fdf4; }
-.signal-bearish { border-left: 3px solid #dc2626; background: #fef2f2; }
-.signal-neutral { border-left: 3px solid #78716c; background: #fafaf9; }
+/* ---- Signal Cards ---- */
+.signal-bullish {
+  border-left: 3px solid var(--stock-up);
+  background: var(--ft-white);
+  padding: 12px 16px;
+}
+.signal-bearish {
+  border-left: 3px solid var(--stock-down);
+  background: var(--ft-white);
+  padding: 12px 16px;
+}
+.signal-neutral {
+  border-left: 3px solid var(--ft-light-gray);
+  background: var(--ft-white);
+  padding: 12px 16px;
+}
+
+/* ---- FT Card ---- */
+.ft-card {
+  background: var(--ft-white);
+  border-bottom: 1px solid var(--ft-oyster);
+  padding: 0;
+}
+.ft-card + .ft-card {
+  margin-top: 0;
+}
+
+/* ---- FT Divider ---- */
+.ft-divider {
+  border: none;
+  border-top: 1px solid var(--ft-oyster);
+  margin: 0;
+}
+
+/* ---- Keyline ---- */
+.ft-keyline {
+  border-top: 1px solid var(--ft-claret);
+}
+
+/* ---- Pill Tag ---- */
+.ft-tag {
+  display: inline-block;
+  font-size: var(--fs-micro);
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: var(--ft-oyster);
+  color: var(--ft-mid-gray);
+  line-height: 1.4;
+}
+
+/* ---- Metric Block ---- */
+.ft-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ft-metric-value {
+  font-size: var(--fs-title);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ft-slate);
+}
+.ft-metric-label {
+  font-size: var(--fs-micro);
+  color: var(--ft-light-gray);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+.ft-metric-sub {
+  font-size: var(--fs-micro);
+  color: var(--ft-light-gray);
+}
+
+/* ---- Stock Up/Down ---- */
+.text-up   { color: var(--stock-up); }
+.text-down { color: var(--stock-down); }
+.text-flat { color: var(--stock-flat); }
+
+/* ---- Responsive ---- */
+@media (max-width: 640px) {
+  :root {
+    --fs-headline: 22px;
+    --fs-title:    18px;
+    --fs-body:     15px;
+    --fs-small:    13px;
+    --gutter:      16px;
+  }
+}

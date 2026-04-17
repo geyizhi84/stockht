@@ -1,8 +1,14 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Search, Plus, X, TrendingUp, TrendingDown, Bell, ChevronRight, Star } from 'lucide-react';
+import { Search, Plus, X, TrendingUp, TrendingDown, Bell, ChevronRight, AlertCircle, Clock } from 'lucide-react';
 import { api, formatPct, formatPrice, formatCap, priorityLabel, type WatchlistItem, type Stock } from '@/lib/api';
+
+/* ================================================================
+   FT Origami Style — StockHT 首页
+   设计规范: MetricWeb Sans + Georgia, Cream底, Claret强调, 
+   无圆角卡片, 细线分隔, 大量留白
+   ================================================================ */
 
 // ---- Search Modal ----
 function SearchModal({ open, onClose, onSelect }: { open: boolean; onClose: () => void; onSelect: (s: Stock) => void }) {
@@ -25,44 +31,36 @@ function SearchModal({ open, onClose, onSelect }: { open: boolean; onClose: () =
   }, [query, search]);
 
   if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-black/30 backdrop-blur-sm" onClick={onClose}>
-      <div className="w-full max-w-lg bg-white rounded-xl shadow-2xl border border-stone-200 overflow-hidden" onClick={e => e.stopPropagation()}>
-        <div className="flex items-center px-4 py-3 border-b border-stone-100">
-          <Search className="w-5 h-5 text-stone-400 mr-3" />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={e => setQuery(e.target.value)}
-            placeholder="搜索股票代码/名称/概念..."
-            className="flex-1 text-base outline-none bg-transparent placeholder:text-stone-400"
-            onKeyDown={e => e.key === 'Escape' && onClose()}
-          />
-          <kbd className="text-xs text-stone-400 border border-stone-300 rounded px-1.5 py-0.5">ESC</kbd>
+    <div className="fixed inset-0 z-50 flex items-start justify-center pt-16 bg-black/40 backdrop-blur-sm" onClick={onClose}>
+      <div className="w-full max-w-lg bg-white shadow-2xl overflow-hidden mx-4" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center px-4 py-3 border-b border-[var(--ft-oyster)]">
+          <Search className="w-4 h-4 text-[var(--ft-light-gray)] mr-3 shrink-0" />
+          <input ref={inputRef} value={query} onChange={e => setQuery(e.target.value)}
+            placeholder="股票代码 / 名称 / 概念"
+            className="flex-1 text-base outline-none bg-transparent placeholder:text-[var(--ft-light-gray)] text-[var(--ft-slate)]"
+            onKeyDown={e => e.key === 'Escape' && onClose()} />
+          <button onClick={onClose} className="text-[var(--ft-light-gray)] hover:text-[var(--ft-slate)] ml-2">
+            <X className="w-4 h-4" />
+          </button>
         </div>
-        <div className="max-h-80 overflow-y-auto">
+        <div className="max-h-72 overflow-y-auto">
           {results.map(s => (
-            <button
-              key={s.code}
-              onClick={() => { onSelect(s); onClose(); }}
-              className="w-full px-4 py-3 flex items-center justify-between hover:bg-stone-50 border-b border-stone-50 last:border-0 text-left"
-            >
+            <button key={s.code} onClick={() => { onSelect(s); onClose(); }}
+              className="w-full px-4 py-3 flex items-center justify-between hover:bg-[var(--ft-wheat)] border-b border-[var(--ft-oyster)] last:border-0 text-left transition-colors">
               <div>
-                <span className="font-medium">{s.name}</span>
-                <span className="text-stone-400 text-sm ml-2">{s.code}</span>
-                {s.industry_sw2 && <span className="text-xs text-stone-400 ml-2">{s.industry_sw2}</span>}
+                <span className="font-semibold text-[var(--ft-slate)]">{s.name}</span>
+                <span className="text-[var(--ft-light-gray)] text-sm ml-2 font-mono">{s.code}</span>
+                {s.industry_sw2 && <span className="text-xs text-[var(--ft-light-gray)] ml-2">{s.industry_sw2}</span>}
               </div>
-              <div className="text-right">
-                <span className="font-mono">{formatPrice(s.price)}</span>
-                <span className={`text-sm ml-2 ${s.price_change_pct >= 0 ? 'text-red-600' : 'text-green-600'}`}>
-                  {formatPct(s.price_change_pct)}
-                </span>
+              <div className="text-right font-mono">
+                <span className="text-[var(--ft-slate)]">{formatPrice(s.price)}</span>
+                <span className={`text-sm ml-2 ${s.price_change_pct >= 0 ? 'text-up' : 'text-down'}`}>{formatPct(s.price_change_pct)}</span>
               </div>
             </button>
           ))}
           {query.length > 0 && results.length === 0 && (
-            <div className="px-4 py-8 text-center text-stone-400 text-sm">未找到相关股票</div>
+            <div className="px-4 py-8 text-center text-[var(--ft-light-gray)] text-sm">未找到相关股票</div>
           )}
         </div>
       </div>
@@ -70,50 +68,7 @@ function SearchModal({ open, onClose, onSelect }: { open: boolean; onClose: () =
   );
 }
 
-// ---- Watchlist Row ----
-function WatchlistRow({ item, onRemove }: { item: WatchlistItem; onRemove: (code: string) => void }) {
-  const isUp = item.price_change_pct >= 0;
-
-  return (
-    <a href={`/stock/${item.code}/`} className="block p-4 hover:bg-stone-50 border-b border-stone-100 last:border-0 group transition-colors">
-      <div className="flex items-center justify-between">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="font-semibold text-base">{item.name}</span>
-            <span className="text-stone-400 text-sm font-mono">{item.code}</span>
-            {item.active_signals > 0 && (
-              <span className="bg-amber-100 text-amber-700 text-xs px-1.5 py-0.5 rounded-full font-medium flex items-center gap-1">
-                <Bell className="w-3 h-3" />{item.active_signals}
-              </span>
-            )}
-            {item.news_count_7d > 5 && (
-              <span className="bg-blue-100 text-blue-700 text-xs px-1.5 py-0.5 rounded-full font-medium">
-                {item.news_count_7d}条资讯
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-4 text-sm text-stone-500">
-            {item.industry_sw2 && <span>{item.industry_sw2}</span>}
-            {item.pe_ttm && <span>PE {item.pe_ttm.toFixed(1)}</span>}
-            {item.market_cap && <span>市值 {formatCap(item.market_cap)}</span>}
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <div className="text-right">
-            <div className="font-mono text-lg font-semibold">{formatPrice(item.price)}</div>
-            <div className={`text-sm font-medium flex items-center gap-1 ${isUp ? 'text-red-600' : 'text-green-600'}`}>
-              {isUp ? <TrendingUp className="w-3.5 h-3.5" /> : <TrendingDown className="w-3.5 h-3.5" />}
-              {formatPct(item.price_change_pct)}
-            </div>
-          </div>
-          <ChevronRight className="w-4 h-4 text-stone-300 group-hover:text-stone-500 transition-colors" />
-        </div>
-      </div>
-    </a>
-  );
-}
-
-// ---- Mock data for initial display ----
+// ---- Mock Data ----
 const MOCK_WATCHLIST: WatchlistItem[] = [
   {
     id: 1, code: '300308', name: '中际旭创', market: 'SZ',
@@ -127,110 +82,136 @@ const MOCK_WATCHLIST: WatchlistItem[] = [
 
 // ---- Main Page ----
 export default function HomePage() {
-  const [watchlist, setWatchlist] = useState<WatchlistItem[]>(MOCK_WATCHLIST);
+  const [watchlist] = useState<WatchlistItem[]>(MOCK_WATCHLIST);
   const [searchOpen, setSearchOpen] = useState(false);
 
   const handleAdd = async (stock: Stock) => {
-    try {
-      await api.addToWatchlist(stock.code);
-      setWatchlist(prev => [{ ...stock, added_at: new Date().toISOString(), alert_sensitivity: 'normal', news_count_7d: 0, active_signals: 0 }, ...prev]);
-    } catch (e: any) {
-      if (e.message?.includes('409')) {
-        // already added, navigate
-        window.location.href = `/stock/${stock.code}/`;
-      }
-    }
-  };
-
-  const handleRemove = async (code: string) => {
-    await api.removeFromWatchlist(code);
-    setWatchlist(prev => prev.filter(s => s.code !== code));
+    try { await api.addToWatchlist(stock.code); window.location.href = `/stock/${stock.code}/`; } catch {}
   };
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      {/* Header */}
-      <header className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-stone-200">
-        <div className="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between">
+    <div className="min-h-screen bg-[var(--ft-cream)]">
+      {/* ---- Top Bar ---- */}
+      <header className="sticky top-0 z-40 bg-[var(--ft-white)] border-b border-[var(--ft-oyster)]">
+        <div className="mx-auto flex items-center justify-between h-12 px-[var(--gutter)]" style={{maxWidth:'var(--max-width)'}}>
           <div className="flex items-center gap-3">
-            <h1 className="text-lg font-bold tracking-tight">StockHT</h1>
-            <span className="text-xs text-stone-400 hidden sm:block">投研情报中枢</span>
+            <h1 className="text-lg font-semibold tracking-tight text-[var(--ft-slate)]">StockHT</h1>
+            <span className="text-[var(--fs-micro)] text-[var(--ft-light-gray)] hidden sm:block tracking-wide uppercase">投研情报中枢</span>
           </div>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-2 px-3 py-1.5 bg-stone-100 hover:bg-stone-200 rounded-lg text-sm text-stone-600 transition-colors"
-            >
-              <Search className="w-4 h-4" />
-              <span className="hidden sm:inline">添加标的</span>
-              <kbd className="text-xs text-stone-400">⌘K</kbd>
-            </button>
-          </div>
+          <button onClick={() => setSearchOpen(true)}
+            className="flex items-center gap-2 px-3 py-1.5 bg-[var(--ft-wheat)] hover:bg-[var(--ft-oyster)] text-[var(--fs-small)] text-[var(--ft-mid-gray)] transition-colors">
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">添加标的</span>
+          </button>
         </div>
       </header>
 
-      {/* Content */}
-      <main className="max-w-3xl mx-auto px-4 py-4">
-        {/* Briefing Banner */}
-        <div className="bg-gradient-to-r from-stone-900 to-stone-800 rounded-xl p-4 mb-4 text-white">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-sm font-medium text-stone-300">📊 盘前简报</span>
-            <span className="text-xs text-stone-400">2026-04-17</span>
-          </div>
-          <div className="space-y-2 text-sm">
-            <div className="flex items-start gap-2">
-              <span className="bg-green-500/20 text-green-300 text-xs px-1.5 py-0.5 rounded shrink-0">旭创</span>
-              <span>中际旭创 ¥135.82，距60日均线(¥128)仅5.9%，缩量接近支撑区域。本周英伟达新订单传闻(基本面支撑)</span>
-            </div>
-            <div className="flex items-start gap-2">
-              <span className="bg-blue-500/20 text-blue-300 text-xs px-1.5 py-0.5 rounded shrink-0">行业</span>
-              <span>CPO板块连续3日资金净流入，800G光模块需求Q2有望超预期</span>
-            </div>
-          </div>
-        </div>
+      <main className="mx-auto px-[var(--gutter)] py-6" style={{maxWidth:'var(--max-width)'}}>
 
-        {/* Watchlist */}
-        <div className="bg-white rounded-xl border border-stone-200 overflow-hidden">
-          <div className="px-4 py-3 border-b border-stone-100 flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Star className="w-4 h-4 text-amber-500" />
-              <span className="font-medium text-sm">关注列表</span>
-              <span className="text-xs text-stone-400">({watchlist.length})</span>
+        {/* ---- Briefing ---- */}
+        <section className="mb-6">
+          <div className="flex items-center gap-2 mb-3">
+            <AlertCircle className="w-3.5 h-3.5 text-[var(--ft-claret)]" />
+            <h2 className="text-[var(--fs-small)] font-semibold text-[var(--ft-claret)] uppercase tracking-wide">盘前简报</h2>
+            <span className="text-[var(--fs-micro)] text-[var(--ft-light-gray)] ml-auto flex items-center gap-1">
+              <Clock className="w-3 h-3" />2026-04-17
+            </span>
+          </div>
+          <div className="bg-[var(--ft-white)] border border-[var(--ft-oyster)] divide-y divide-[var(--ft-oyster)]">
+            <div className="px-4 py-3 flex gap-3">
+              <span className="ft-tag shrink-0 mt-0.5">旭创</span>
+              <p className="text-[var(--fs-small)] text-[var(--ft-slate)] leading-relaxed">
+                中际旭创 ¥135.82，距60日均线(¥128)仅5.9%，缩量接近支撑区域。本周英伟达新订单传闻提供基本面支撑。
+              </p>
             </div>
-            <button
-              onClick={() => setSearchOpen(true)}
-              className="flex items-center gap-1 text-sm text-blue-600 hover:text-blue-700 transition-colors"
-            >
-              <Plus className="w-4 h-4" />添加
+            <div className="px-4 py-3 flex gap-3">
+              <span className="ft-tag shrink-0 mt-0.5">行业</span>
+              <p className="text-[var(--fs-small)] text-[var(--ft-slate)] leading-relaxed">
+                CPO板块连续3日资金净流入，800G光模块需求Q2有望超预期。头部厂商份额有望进一步提升。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* ---- Watchlist ---- */}
+        <section className="mb-6">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-[var(--fs-small)] font-semibold text-[var(--ft-mid-gray)] uppercase tracking-wide">关注列表</h2>
+            <button onClick={() => setSearchOpen(true)}
+              className="text-[var(--fs-small)] text-[var(--ft-teal)] hover:underline flex items-center gap-1">
+              <Plus className="w-3.5 h-3.5" />添加
             </button>
           </div>
-          {watchlist.length === 0 ? (
-            <div className="px-4 py-12 text-center text-stone-400 text-sm">
-              还没有关注的标的，点击上方添加按钮开始
-            </div>
-          ) : (
-            watchlist.map(item => (
-              <WatchlistRow key={item.code} item={item} onRemove={handleRemove} />
-            ))
-          )}
-        </div>
+          <div className="bg-[var(--ft-white)] border border-[var(--ft-oyster)]">
+            {watchlist.map(item => {
+              const isUp = item.price_change_pct >= 0;
+              return (
+                <a key={item.code} href={`/stock/${item.code}/`}
+                  className="block px-4 py-4 hover:bg-[var(--ft-wheat)] border-b border-[var(--ft-oyster)] last:border-0 transition-colors">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 mb-1">
+                        <span className="font-semibold text-[var(--ft-slate)]">{item.name}</span>
+                        <span className="text-[var(--ft-light-gray)] text-[var(--fs-micro)] font-mono">{item.code}</span>
+                        {item.active_signals > 0 && (
+                          <span className="inline-flex items-center gap-1 bg-[var(--ft-claret)] text-white text-[10px] px-1.5 py-0.5 font-semibold">
+                            <Bell className="w-2.5 h-2.5" />{item.active_signals}
+                          </span>
+                        )}
+                        {item.news_count_7d > 5 && (
+                          <span className="text-[var(--ft-micro)] text-[var(--ft-light-gray)]">{item.news_count_7d}条资讯</span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-3 text-[var(--fs-micro)] text-[var(--ft-light-gray)]">
+                        {item.industry_sw2 && <span>{item.industry_sw2}</span>}
+                        {item.pe_ttm && <span>PE {item.pe_ttm.toFixed(1)}</span>}
+                        {item.market_cap && <span>市值 {formatCap(item.market_cap)}</span>}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 ml-4">
+                      <div className="text-right">
+                        <div className="font-mono text-lg font-semibold text-[var(--ft-slate)]">{formatPrice(item.price)}</div>
+                        <div className={`text-[var(--fs-small)] font-medium font-mono flex items-center gap-1 justify-end ${isUp ? 'text-up' : 'text-down'}`}>
+                          {isUp ? <TrendingUp className="w-3 h-3" /> : <TrendingDown className="w-3 h-3" />}
+                          {formatPct(item.price_change_pct)}
+                        </div>
+                      </div>
+                      <ChevronRight className="w-4 h-4 text-[var(--ft-oyster)]" />
+                    </div>
+                  </div>
+                </a>
+              );
+            })}
+          </div>
+        </section>
 
-        {/* Quick Stats */}
-        <div className="grid grid-cols-3 gap-3 mt-4">
-          <div className="bg-white rounded-xl border border-stone-200 p-4 text-center">
-            <div className="text-2xl font-bold text-stone-900">1</div>
-            <div className="text-xs text-stone-400 mt-1">关注标的</div>
+        {/* ---- Stats Bar ---- */}
+        <section>
+          <div className="grid grid-cols-3 border border-[var(--ft-oyster)] bg-[var(--ft-white)]">
+            <div className="px-4 py-3 text-center border-r border-[var(--ft-oyster)]">
+              <div className="text-xl font-semibold text-[var(--ft-slate)]">1</div>
+              <div className="text-[var(--ft-micro)] text-[var(--ft-light-gray)] uppercase tracking-wide mt-0.5">关注标的</div>
+            </div>
+            <div className="px-4 py-3 text-center border-r border-[var(--ft-oyster)]">
+              <div className="text-xl font-semibold text-[var(--ft-claret)]">2</div>
+              <div className="text-[var(--ft-micro)] text-[var(--ft-light-gray)] uppercase tracking-wide mt-0.5">活跃信号</div>
+            </div>
+            <div className="px-4 py-3 text-center">
+              <div className="text-xl font-semibold text-[var(--ft-teal)]">12</div>
+              <div className="text-[var(--ft-micro)] text-[var(--ft-light-gray)] uppercase tracking-wide mt-0.5">7日资讯</div>
+            </div>
           </div>
-          <div className="bg-white rounded-xl border border-stone-200 p-4 text-center">
-            <div className="text-2xl font-bold text-amber-600">2</div>
-            <div className="text-xs text-stone-400 mt-1">活跃信号</div>
-          </div>
-          <div className="bg-white rounded-xl border border-stone-200 p-4 text-center">
-            <div className="text-2xl font-bold text-blue-600">12</div>
-            <div className="text-xs text-stone-400 mt-1">7日资讯</div>
-          </div>
-        </div>
+        </section>
+
       </main>
+
+      {/* ---- Footer ---- */}
+      <footer className="border-t border-[var(--ft-oyster)] mt-8">
+        <div className="mx-auto px-[var(--gutter)] py-4 flex items-center justify-between text-[var(--ft-micro)] text-[var(--ft-light-gray)]" style={{maxWidth:'var(--max-width)'}}>
+          <span>StockHT — A股投研情报中枢</span>
+          <span>T+1 批处理 · 盘前简报 · 信号推送</span>
+        </div>
+      </footer>
 
       <SearchModal open={searchOpen} onClose={() => setSearchOpen(false)} onSelect={handleAdd} />
     </div>
