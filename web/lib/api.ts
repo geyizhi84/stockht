@@ -1,5 +1,13 @@
 // API Client
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'https://stockht-api.geyizhi.workers.dev';
+// If running on workers.dev (proxied), API is same-origin.
+// If on pages.dev or localhost, point to the Workers API directly.
+function detectApiBase(): string {
+  if (typeof window !== 'undefined' && window.location.hostname.endsWith('.workers.dev')) {
+    return window.location.origin; // same-origin via proxy
+  }
+  return process.env.NEXT_PUBLIC_API_URL || 'https://stockht-api.geyizhi.workers.dev';
+}
+const API_BASE = detectApiBase();
 
 async function fetchApi<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_BASE}${path}`, {
