@@ -1,52 +1,23 @@
 @import "tailwindcss";
 
-/* === FT Origami Design System — A股投研情报 === */
+/* === FT Origami — StockHT === */
+/* Tailwind v4: custom CSS here works fine, but component classes must use @utility or inline */
 
-@font-face {
-  font-family: 'MetricWeb';
-  src: url('/fonts/MetricWeb-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'MetricWeb';
-  src: url('/fonts/MetricWeb-Semibold.woff2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-:root {
-  /* FT Palette */
-  --ft-cream:     #FFF1E5;
-  --ft-white:     #FFFFFF;
-  --ft-slate:     #333333;
-  --ft-mid-gray:  #666666;
-  --ft-light-gray:#999999;
-  --ft-oyster:    #F2E8DE;
-  --ft-wheat:     #FDF6EC;
-  --ft-claret:    #990F3D;
-  --ft-teal:      #0F839C;
-  --ft-mandarin:  #FF883E;
-  --ft-pink:      #FFD7BB;
-  --ft-black:     #0D1117;
-
-  /* A股语义色 */
-  --stock-up:     #CC0000;
-  --stock-down:   #008800;
-  --stock-flat:   #666666;
-
-  /* Layout */
-  --max-width:    740px;
-  --gutter:       20px;
-
-  /* Type Scale */
-  --fs-headline:  28px;
-  --fs-title:     20px;
-  --fs-body:      16px;
-  --fs-small:     14px;
-  --fs-micro:     12px;
+@theme {
+  --color-ft-cream: #FFF1E5;
+  --color-ft-white: #FFFFFF;
+  --color-ft-slate: #333333;
+  --color-ft-mid: #666666;
+  --color-ft-light: #999999;
+  --color-ft-oyster: #F2E8DE;
+  --color-ft-wheat: #FDF6EC;
+  --color-ft-claret: #990F3D;
+  --color-ft-teal: #0F839C;
+  --color-ft-mandarin: #FF883E;
+  --color-ft-pink: #FFD7BB;
+  --color-stock-up: #CC0000;
+  --color-stock-down: #008800;
+  --color-stock-flat: #666666;
 }
 
 /* ---- Base ---- */
@@ -55,128 +26,74 @@
 body {
   margin: 0;
   font-family: 'MetricWeb', -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", sans-serif;
-  font-size: var(--fs-body);
+  font-size: 16px;
   line-height: 1.5;
-  color: var(--ft-slate);
-  background: var(--ft-cream);
+  color: #333333;
+  background: #FFF1E5;
   -webkit-font-smoothing: antialiased;
-}
-
-/* FT Georgia serif for long-form content */
-.font-serif-ft {
-  font-family: Georgia, 'Noto Serif SC', 'Songti SC', serif;
 }
 
 /* ---- Scrollbar ---- */
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: var(--ft-oyster); border-radius: 2px; }
+::-webkit-scrollbar-thumb { background: #F2E8DE; border-radius: 2px; }
 
-/* ---- Priority Badges ---- */
-.priority-s {
-  background: var(--ft-claret); color: var(--ft-white);
-  font-weight: 600; font-size: 11px; padding: 1px 6px; border-radius: 2px;
-  letter-spacing: 0.5px;
+/* ---- Custom component styles ---- */
+.ft-tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: #F2E8DE;
+  color: #666666;
+  line-height: 1.4;
 }
-.priority-a {
-  background: var(--ft-teal); color: var(--ft-white);
-  font-weight: 600; font-size: 11px; padding: 1px 6px; border-radius: 2px;
+.ft-tag-priority-s {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: #990F3D;
+  color: #FFFFFF;
+  font-weight: 600;
 }
-.priority-b {
-  background: var(--ft-oyster); color: var(--ft-slate);
-  font-weight: 600; font-size: 11px; padding: 1px 6px; border-radius: 2px;
+.ft-tag-priority-a {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: #0F839C;
+  color: #FFFFFF;
+  font-weight: 600;
 }
-.priority-c {
-  background: transparent; color: var(--ft-light-gray);
-  font-weight: 600; font-size: 11px; padding: 1px 6px; border-radius: 2px;
-  border: 1px solid var(--ft-oyster);
+.ft-tag-priority-b {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: #F2E8DE;
+  color: #333333;
+  font-weight: 600;
 }
-
-/* ---- Signal Cards ---- */
+.ft-tag-priority-c {
+  display: inline-block;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 2px;
+  background: transparent;
+  color: #999999;
+  font-weight: 600;
+  border: 1px solid #F2E8DE;
+}
 .signal-bullish {
-  border-left: 3px solid var(--stock-up);
-  background: var(--ft-white);
+  border-left: 3px solid #CC0000;
+  background: #FFFFFF;
   padding: 12px 16px;
 }
 .signal-bearish {
-  border-left: 3px solid var(--stock-down);
-  background: var(--ft-white);
+  border-left: 3px solid #008800;
+  background: #FFFFFF;
   padding: 12px 16px;
 }
-.signal-neutral {
-  border-left: 3px solid var(--ft-light-gray);
-  background: var(--ft-white);
-  padding: 12px 16px;
-}
-
-/* ---- FT Card ---- */
-.ft-card {
-  background: var(--ft-white);
-  border-bottom: 1px solid var(--ft-oyster);
-  padding: 0;
-}
-.ft-card + .ft-card {
-  margin-top: 0;
-}
-
-/* ---- FT Divider ---- */
-.ft-divider {
-  border: none;
-  border-top: 1px solid var(--ft-oyster);
-  margin: 0;
-}
-
-/* ---- Keyline ---- */
-.ft-keyline {
-  border-top: 1px solid var(--ft-claret);
-}
-
-/* ---- Pill Tag ---- */
-.ft-tag {
-  display: inline-block;
-  font-size: var(--fs-micro);
-  padding: 2px 8px;
-  border-radius: 2px;
-  background: var(--ft-oyster);
-  color: var(--ft-mid-gray);
-  line-height: 1.4;
-}
-
-/* ---- Metric Block ---- */
-.ft-metric {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.ft-metric-value {
-  font-size: var(--fs-title);
-  font-weight: 600;
-  line-height: 1.2;
-  color: var(--ft-slate);
-}
-.ft-metric-label {
-  font-size: var(--fs-micro);
-  color: var(--ft-light-gray);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-.ft-metric-sub {
-  font-size: var(--fs-micro);
-  color: var(--ft-light-gray);
-}
-
-/* ---- Stock Up/Down ---- */
-.text-up   { color: var(--stock-up); }
-.text-down { color: var(--stock-down); }
-.text-flat { color: var(--stock-flat); }
-
-/* ---- Responsive ---- */
-@media (max-width: 640px) {
-  :root {
-    --fs-headline: 22px;
-    --fs-title:    18px;
-    --fs-body:     15px;
-    --fs-small:    13px;
-    --gutter:      16px;
-  }
-}
+.text-up { color: #CC0000; }
+.text-down { color: #008800; }
