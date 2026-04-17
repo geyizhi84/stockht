@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import './stockht.css';
 
 export const metadata: Metadata = {
   title: 'StockHT - 投研情报中枢',
@@ -8,7 +9,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="zh-CN">
-      <body className="antialiased">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,15 +1,11 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import {
-  ArrowLeft, TrendingUp, TrendingDown, BarChart3, Newspaper,
-  Target, Activity
-} from 'lucide-react';
+import { ArrowLeft, TrendingUp, TrendingDown, BarChart3, Newspaper, Target, Activity } from 'lucide-react';
 import { formatPct, formatPrice, formatCap, priorityLabel, type Signal, type NewsItem, type DailyPrice } from '@/lib/api';
 
 /* ================================================================
-   FT Origami — Stock Detail
-   Cream #FFF1E5 | Claret #990F3D | Teal #0F839C | Slate #333
+   StockHT Stock Detail — FT Origami (Pure CSS)
    ================================================================ */
 
 const MOCK_STOCK = {
@@ -113,19 +109,14 @@ function FTChart({ prices }: { prices: DailyPrice[] }) {
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, w, h);
 
-    // Grid
-    ctx.strokeStyle = '#F2E8DE';
-    ctx.lineWidth = 0.5;
+    ctx.strokeStyle = '#F2E8DE'; ctx.lineWidth = 0.5;
     for (let i = 0; i <= 4; i++) {
       const y = pad.top + (cH / 4) * i;
       ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
-      ctx.fillStyle = '#999999';
-      ctx.font = '11px sans-serif';
-      ctx.textAlign = 'left';
+      ctx.fillStyle = '#999'; ctx.font = '11px sans-serif'; ctx.textAlign = 'left';
       ctx.fillText((maxP - range * (i / 4)).toFixed(1), w - pad.right + 6, y + 4);
     }
 
-    // MA20 — Teal
     if (closes.length >= 20) {
       ctx.strokeStyle = '#0F839C'; ctx.lineWidth = 1; ctx.setLineDash([]);
       ctx.beginPath();
@@ -138,7 +129,6 @@ function FTChart({ prices }: { prices: DailyPrice[] }) {
       ctx.stroke();
     }
 
-    // MA60 — Mandarin dashed
     if (closes.length >= 60) {
       ctx.strokeStyle = '#FF883E'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
       ctx.beginPath();
@@ -155,7 +145,6 @@ function FTChart({ prices }: { prices: DailyPrice[] }) {
       ctx.fillText(`MA60 ${ma60.toFixed(1)}`, w - pad.right - 2, y - 4);
     }
 
-    // Candles
     const barW = cW / closes.length;
     for (let i = 0; i < prices.length; i++) {
       const p = prices[i];
@@ -171,7 +160,6 @@ function FTChart({ prices }: { prices: DailyPrice[] }) {
       ctx.fillRect(x - barW * 0.28, Math.min(openY, closeY), barW * 0.56, Math.max(Math.abs(closeY - openY), 0.8));
     }
 
-    // Current price — Claret
     const lastP = closes[closes.length - 1];
     const curY = pad.top + ((maxP - lastP) / range) * cH;
     ctx.strokeStyle = '#990F3D'; ctx.lineWidth = 0.8; ctx.setLineDash([3, 2]);
@@ -179,14 +167,14 @@ function FTChart({ prices }: { prices: DailyPrice[] }) {
     ctx.setLineDash([]);
     ctx.fillStyle = '#990F3D';
     ctx.fillRect(w - pad.right, curY - 8, pad.right, 16);
-    ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left';
+    ctx.fillStyle = '#FFF'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'left';
     ctx.fillText(lastP.toFixed(2), w - pad.right + 4, curY + 3.5);
   }, [prices]);
 
-  return <canvas ref={canvasRef} className="w-full" style={{height: 220}} />;
+  return <canvas ref={canvasRef} style={{width:'100%',height:220}} />;
 }
 
-// ---- Tabs ----
+// ---- Tab Bar ----
 function FTTabBar({ active, onChange }: { active: string; onChange: (t: string) => void }) {
   const tabs = [
     { id: 'signals', label: '信号', icon: Target, count: 5 },
@@ -195,19 +183,18 @@ function FTTabBar({ active, onChange }: { active: string; onChange: (t: string) 
     { id: 'peers', label: '同行', icon: Activity },
   ];
   return (
-    <div className="flex border-b border-ft-oyster bg-ft-cream">
+    <div className="ft-tab-bar">
       {tabs.map(t => (
         <button key={t.id} onClick={() => onChange(t.id)}
-          className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm transition-colors relative
-            ${active === t.id ? 'font-semibold text-ft-slate' : 'text-ft-light hover:text-ft-mid'}`}>
-          <t.icon className="w-3.5 h-3.5" />
+          className={`ft-tab ${active === t.id ? 'ft-tab-active' : ''}`}>
+          <t.icon style={{width:14,height:14}} />
           {t.label}
           {t.count != null && (
-            <span className={`text-[10px] ml-0.5 ${active === t.id ? 'text-ft-claret font-bold' : 'text-ft-light'}`}>
+            <span style={{fontSize:10,marginLeft:2,color:active === t.id ? '#990F3D' : '#999',fontWeight:active === t.id ? 700 : 400}}>
               {t.count}
             </span>
           )}
-          {active === t.id && <span className="absolute bottom-0 left-4 right-4 h-[3px] bg-ft-claret" />}
+          {active === t.id && <span className="ft-tab-indicator" />}
         </button>
       ))}
     </div>
@@ -218,23 +205,23 @@ function FTTabBar({ active, onChange }: { active: string; onChange: (t: string) 
 function FTSignal({ signal }: { signal: Signal }) {
   const isBull = signal.direction === 'bullish';
   return (
-    <div className={`${isBull ? 'signal-bullish' : 'signal-bearish'} border-b border-ft-oyster last:border-0`}>
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-2">
-          <span className={`text-xs font-bold ${isBull ? 'text-stock-up' : 'text-stock-down'}`}>
+    <div className={`${isBull ? 'signal-bullish' : 'signal-bearish'} ft-border-b`}>
+      <div className="ft-flex ft-justify-between ft-items-center ft-mb-1">
+        <div className="ft-flex ft-items-center ft-gap-2">
+          <span style={{fontSize:12,fontWeight:700}} className={isBull ? 'ft-text-up' : 'ft-text-down'}>
             {isBull ? '▲' : '▼'}
           </span>
-          <span className="text-sm font-semibold text-ft-slate">{signal.metric_name}</span>
+          <span className="ft-h3">{signal.metric_name}</span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="ft-flex ft-items-center ft-gap-2">
           {signal.push_score >= 100 && (
-            <span className="text-[10px] font-bold bg-ft-claret text-white px-1.5 py-0.5">紧急</span>
+            <span style={{fontSize:10,fontWeight:700,background:'#990F3D',color:'#FFF',padding:'1px 6px'}}>紧急</span>
           )}
-          <span className="text-xs text-ft-light font-mono">{signal.push_score}</span>
+          <span className="ft-small ft-mono">{signal.push_score}</span>
         </div>
       </div>
-      <p className="text-sm text-ft-mid leading-relaxed mb-1.5">{signal.description}</p>
-      <div className="flex items-center gap-3 text-xs text-ft-light">
+      <p className="ft-body" style={{color:'#666',marginBottom:6}}>{signal.description}</p>
+      <div className="ft-flex ft-items-center ft-gap-3 ft-micro">
         <span>{signal.signal_date}</span>
         {signal.distance_pct > 0 && <span>距关键位 {signal.distance_pct.toFixed(1)}%</span>}
       </div>
@@ -248,19 +235,19 @@ function FTNews({ item }: { item: NewsItem }) {
   let tags: string[] = [];
   try { tags = item.event_tags ? JSON.parse(item.event_tags) : []; } catch {}
   const typeLabel = item.news_type === 'announcement' ? '公告' : item.news_type === 'research' ? '研报' : '新闻';
-  const tagCls = pl.priority >= 100 ? 'ft-tag-priority-s' : pl.priority >= 80 ? 'ft-tag-priority-a' : pl.priority >= 50 ? 'ft-tag-priority-b' : 'ft-tag-priority-c';
+  const tagCls = pl.priority >= 100 ? 'ft-tag-s' : pl.priority >= 80 ? 'ft-tag-a' : pl.priority >= 50 ? 'ft-tag-b' : 'ft-tag-c';
   return (
-    <div className="px-4 py-3 border-b border-ft-oyster last:border-0 hover:bg-ft-wheat transition-colors">
-      <div className="flex items-start gap-3">
-        <span className={`${tagCls} shrink-0 mt-0.5 text-center min-w-[18px]`}>{pl.text}</span>
-        <div className="flex-1 min-w-0">
-          <p className="text-sm text-ft-slate leading-relaxed">{item.title}</p>
-          <div className="flex items-center gap-3 mt-1.5 text-xs text-ft-light">
+    <div className="ft-px-4 ft-py-3 ft-border-b ft-hover-wheat ft-transition">
+      <div className="ft-flex ft-items-start ft-gap-3">
+        <span className={`${tagCls} ft-shrink-0`} style={{marginTop:2,minWidth:18,textAlign:'center'}}>{pl.text}</span>
+        <div className="ft-flex-1" style={{minWidth:0}}>
+          <p className="ft-body">{item.title}</p>
+          <div className="ft-flex ft-items-center ft-gap-3 ft-small ft-mt-2">
             <span>{item.publish_date.slice(5)}</span>
             <span>{typeLabel}</span>
           </div>
           {tags.length > 0 && (
-            <div className="flex gap-1.5 mt-1.5 flex-wrap">
+            <div className="ft-flex ft-gap-2 ft-wrap ft-mt-2">
               {tags.map(tag => <span key={tag} className="ft-tag">{tag}</span>)}
             </div>
           )}
@@ -283,23 +270,23 @@ function FTFinancialTable({ data }: { data: typeof MOCK_FINANCIAL }) {
     { label: 'PE(TTM)', key: 'pe_ttm' as const, fmt: (v: number) => v.toFixed(1) },
   ];
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <div className="ft-overflow-x ft-p-4">
+      <table className="ft-table ft-table-mono">
         <thead>
-          <tr className="border-b-2 border-ft-oyster">
-            <th className="text-left py-2 pr-4 text-ft-light font-semibold text-xs uppercase tracking-wider">指标</th>
-            {data.map(d => <th key={d.report_period} className="text-right py-2 px-3 font-semibold text-xs text-ft-mid">{d.report_period}</th>)}
+          <tr style={{borderBottom:'2px solid #F2E8DE'}}>
+            <th style={{padding:'8px 16px 8px 16px',textAlign:'left'}}>{'指标'}</th>
+            {data.map(d => <th key={d.report_period}>{d.report_period}</th>)}
           </tr>
         </thead>
         <tbody>
           {metrics.map(m => (
-            <tr key={m.key} className="border-b border-ft-oyster hover:bg-ft-wheat transition-colors">
-              <td className="py-2.5 pr-4 text-ft-mid">{m.label}</td>
+            <tr key={m.key}>
+              <td style={{textAlign:'left',padding:'10px 16px',color:'#666'}}>{m.label}</td>
               {data.map(d => {
                 const val = d[m.key];
                 return (
-                  <td key={d.report_period} className="text-right py-2.5 px-3 font-mono text-ft-slate">
-                    {m.color ? <span className={val >= 0 ? 'text-stock-up' : 'text-stock-down'}>{m.fmt(val)}</span> : m.fmt(val)}
+                  <td key={d.report_period}>
+                    {m.color ? <span className={val >= 0 ? 'ft-text-up' : 'ft-text-down'}>{m.fmt(val)}</span> : m.fmt(val)}
                   </td>
                 );
               })}
@@ -318,31 +305,27 @@ function FTPeers({ peers, target }: { peers: Peer[]; target: typeof MOCK_STOCK }
     ...peers.map(p => ({ ...p, isTarget: false })),
   ];
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <div className="ft-overflow-x ft-p-4">
+      <table className="ft-table ft-table-mono">
         <thead>
-          <tr className="border-b-2 border-ft-oyster">
-            <th className="text-left py-2 pr-4 text-ft-light font-semibold text-xs uppercase tracking-wider">公司</th>
-            <th className="text-right py-2 px-2 text-ft-light font-semibold text-xs">现价</th>
-            <th className="text-right py-2 px-2 text-ft-light font-semibold text-xs">PE</th>
-            <th className="text-right py-2 px-2 text-ft-light font-semibold text-xs">ROE</th>
-            <th className="text-right py-2 px-2 text-ft-light font-semibold text-xs">营收增速</th>
-            <th className="text-right py-2 px-2 text-ft-light font-semibold text-xs">市值</th>
+          <tr style={{borderBottom:'2px solid #F2E8DE'}}>
+            <th style={{padding:'8px 16px 8px 16px',textAlign:'left'}}>公司</th>
+            <th>现价</th><th>PE</th><th>ROE</th><th>营收增速</th><th>市值</th>
           </tr>
         </thead>
         <tbody>
           {all.map(p => (
-            <tr key={p.code} className={`border-b border-ft-oyster transition-colors ${p.isTarget ? 'bg-ft-wheat font-semibold' : 'hover:bg-ft-wheat'}`}>
-              <td className="py-2.5 pr-4 text-ft-slate">
+            <tr key={p.code} style={{background: p.isTarget ? '#FDF6EC' : undefined}}>
+              <td style={{textAlign:'left',padding:'10px 16px',fontWeight: p.isTarget ? 600 : 400}}>
                 {p.name}
-                <span className="text-ft-light text-xs ml-1.5 font-mono">{p.code}</span>
-                {p.isTarget && <span className="ml-2 text-[10px] bg-ft-claret text-white px-1.5 py-0.5 font-semibold">当前</span>}
+                <span style={{color:'#999',fontSize:12,fontFamily:'monospace',marginLeft:6}}>{p.code}</span>
+                {p.isTarget && <span style={{marginLeft:8,fontSize:10,background:'#990F3D',color:'#FFF',padding:'1px 6px',fontWeight:600}}>当前</span>}
               </td>
-              <td className="text-right py-2.5 px-2 font-mono">{p.price.toFixed(2)}</td>
-              <td className="text-right py-2.5 px-2 font-mono">{p.pe_ttm.toFixed(1)}</td>
-              <td className="text-right py-2.5 px-2 font-mono">{p.roe.toFixed(1)}%</td>
-              <td className={`text-right py-2.5 px-2 font-mono ${p.revenue_yoy >= 0 ? 'text-stock-up' : 'text-stock-down'}`}>{formatPct(p.revenue_yoy)}</td>
-              <td className="text-right py-2.5 px-2 font-mono">{p.market_cap}亿</td>
+              <td>{p.price.toFixed(2)}</td>
+              <td>{p.pe_ttm.toFixed(1)}</td>
+              <td>{p.roe.toFixed(1)}%</td>
+              <td><span className={p.revenue_yoy >= 0 ? 'ft-text-up' : 'ft-text-down'}>{formatPct(p.revenue_yoy)}</span></td>
+              <td>{p.market_cap}亿</td>
             </tr>
           ))}
         </tbody>
@@ -359,97 +342,100 @@ export default function StockDetailClient({ code }: { code: string }) {
   const highPri = MOCK_SIGNALS.filter(s => s.push_score >= 80);
 
   return (
-    <div className="min-h-screen bg-ft-cream">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-40 bg-ft-white border-b border-ft-oyster">
-        <div className="max-w-[740px] mx-auto flex items-center gap-3 h-12 px-5">
-          <a href="/" className="text-ft-light hover:text-ft-slate transition-colors">
-            <ArrowLeft className="w-4 h-4" />
+    <div className="ft-min-h-screen ft-bg-cream">
+      {/* Header */}
+      <header className="ft-sticky-top ft-bg-white ft-border-b">
+        <div className="ft-container ft-flex ft-items-center ft-gap-3 ft-h-12">
+          <a href="/" className="ft-transition" style={{color:'#999'}}>
+            <ArrowLeft style={{width:16,height:16}} />
           </a>
-          <span className="font-semibold text-ft-slate">{stock.name}</span>
-          <span className="text-ft-light text-xs font-mono">{stock.code}</span>
-          <span className="text-ft-light text-xs">{stock.market}</span>
+          <span className="ft-h3">{stock.name}</span>
+          <span className="ft-micro ft-mono">{stock.code}</span>
+          <span className="ft-micro">{stock.market}</span>
         </div>
       </header>
 
-      <main className="max-w-[740px] mx-auto px-5 py-5 space-y-5">
+      <main className="ft-container ft-py-5" style={{display:'flex',flexDirection:'column',gap:20}}>
 
         {/* Price Hero */}
         <section>
-          <div className="flex items-baseline justify-between mb-1">
-            <div className="flex items-baseline gap-3">
-              <span className="text-[32px] font-bold font-mono text-ft-slate leading-none">
+          <div className="ft-flex ft-justify-between ft-items-baseline ft-mb-1">
+            <div className="ft-flex ft-items-baseline ft-gap-3">
+              <span style={{fontSize:32,fontWeight:700,fontFamily:'monospace',color:'#333',lineHeight:1}}>
                 ¥{stock.price.toFixed(2)}
               </span>
-              <span className={`text-lg font-semibold flex items-center gap-1 ${isUp ? 'text-stock-up' : 'text-stock-down'}`}>
-                {isUp ? <TrendingUp className="w-4 h-4" /> : <TrendingDown className="w-4 h-4" />}
+              <span className={`ft-flex ft-items-center ft-gap-1 ${isUp ? 'ft-text-up' : 'ft-text-down'}`}
+                style={{fontSize:18,fontWeight:600}}>
+                {isUp ? <TrendingUp style={{width:16,height:16}} /> : <TrendingDown style={{width:16,height:16}} />}
                 {formatPct(stock.price_change_pct)}
               </span>
             </div>
-            <div className="text-right">
-              <div className="text-xs text-ft-light uppercase tracking-wider">市值</div>
-              <div className="font-semibold text-ft-slate">{formatCap(stock.market_cap)}</div>
+            <div style={{textAlign:'right'}}>
+              <div className="ft-micro" style={{textTransform:'uppercase',letterSpacing:'0.05em',color:'#999'}}>市值</div>
+              <div className="ft-h3">{formatCap(stock.market_cap)}</div>
             </div>
           </div>
-          <div className="text-xs text-ft-light">{stock.price_date} 收盘</div>
+          <div className="ft-micro" style={{color:'#999'}}>{stock.price_date} 收盘</div>
 
           {/* Metric Grid */}
-          <div className="grid grid-cols-4 border border-ft-oyster bg-ft-white mt-4">
+          <div className="ft-grid ft-grid-cols-4 ft-border ft-bg-white" style={{marginTop:16}}>
             {[
               { label: 'PE (TTM)', value: stock.pe_ttm.toFixed(1) + 'x', sub: '行业中位 32x' },
               { label: 'PB', value: stock.pb.toFixed(1) + 'x', sub: '行业中位 5.8x' },
               { label: 'ROE', value: stock.roe.toFixed(1) + '%', sub: '行业中位 16%' },
               { label: '营收增速', value: formatPct(MOCK_FINANCIAL[0].revenue_yoy), sub: '行业中位 28%' },
-            ].map((m, i) => (
-              <div key={m.label} className={`py-3 px-3 text-center ${i < 3 ? 'border-r border-ft-oyster' : ''}`}>
-                <div className="text-xs text-ft-light uppercase tracking-wider">{m.label}</div>
-                <div className="font-semibold font-mono text-base text-ft-slate mt-0.5">{m.value}</div>
-                <div className="text-xs text-ft-light mt-0.5">{m.sub}</div>
+            ].map(m => (
+              <div key={m.label} className="ft-metric-box">
+                <div className="ft-micro" style={{textTransform:'uppercase',letterSpacing:'0.05em',color:'#999'}}>{m.label}</div>
+                <div className="ft-mono" style={{fontSize:16,fontWeight:600,color:'#333',marginTop:2}}>{m.value}</div>
+                <div className="ft-micro ft-mt-1" style={{color:'#999'}}>{m.sub}</div>
               </div>
             ))}
           </div>
 
-          {/* Concept Tags */}
-          <div className="flex gap-2 mt-3 flex-wrap">
+          {/* Tags */}
+          <div className="ft-flex ft-gap-2 ft-wrap ft-mt-3">
             {stock.concepts.map(c => <span key={c} className="ft-tag">{c}</span>)}
           </div>
         </section>
 
         {/* Chart */}
-        <section className="bg-ft-white border border-ft-oyster">
-          <div className="px-4 pt-3 pb-1 flex items-center justify-between">
-            <span className="text-sm font-semibold text-ft-slate">K线走势 · 60日</span>
-            <div className="flex items-center gap-4 text-xs text-ft-light">
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block w-4 h-0.5 bg-ft-teal" />
-                <span>MA20</span>
+        <section className="ft-bg-white ft-border">
+          <div className="ft-flex ft-justify-between ft-items-center ft-px-4" style={{paddingTop:12,paddingBottom:4}}>
+            <span className="ft-h3">K线走势 · 60日</span>
+            <div className="ft-flex ft-items-center ft-gap-4 ft-micro" style={{color:'#999'}}>
+              <span className="ft-flex ft-items-center ft-gap-1">
+                <span style={{display:'inline-block',width:16,height:2,background:'#0F839C'}} />
+                MA20
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="inline-block w-4 h-0.5 bg-ft-mandarin" style={{borderTop: '2px dashed #FF883E', height: 0}} />
-                <span>MA60</span>
+              <span className="ft-flex ft-items-center ft-gap-1">
+                <span style={{display:'inline-block',width:16,height:0,borderTop:'2px dashed #FF883E'}} />
+                MA60
               </span>
             </div>
           </div>
-          <div className="px-2 pb-2">
+          <div style={{padding:'0 8px 8px'}}>
             <FTChart prices={MOCK_PRICES} />
           </div>
         </section>
 
         {/* Key Signals Banner */}
         {highPri.length > 0 && (
-          <section className="border border-ft-claret bg-ft-wheat">
-            <div className="px-4 py-2.5 flex items-center gap-2 border-b border-ft-claret">
-              <Target className="w-3.5 h-3.5 text-ft-claret" />
-              <span className="text-sm font-semibold text-ft-claret">今日关键信号</span>
-              <span className="text-xs text-ft-claret ml-auto">{highPri.length}条高优</span>
+          <section className="ft-border-claret" style={{background:'#FDF6EC'}}>
+            <div className="ft-flex ft-items-center ft-gap-2 ft-px-4 ft-py-2 ft-border-b"
+              style={{borderColor:'#990F3D'}}>
+              <Target style={{width:14,height:14,color:'#990F3D'}} />
+              <span className="ft-h3 ft-text-claret">今日关键信号</span>
+              <span className="ft-micro ft-text-claret ft-ml-auto">{highPri.length}条高优</span>
             </div>
-            <div className="divide-y divide-ft-oyster">
+            <div>
               {highPri.map(s => (
-                <div key={s.id} className="px-4 py-2.5 flex items-start gap-2.5">
-                  <span className={`text-sm font-bold mt-0.5 shrink-0 ${s.direction === 'bullish' ? 'text-stock-up' : 'text-stock-down'}`}>
+                <div key={s.id} className="ft-flex ft-items-start ft-gap-3 ft-px-4 ft-py-2 ft-border-b">
+                  <span className={`ft-shrink-0 ${s.direction === 'bullish' ? 'ft-text-up' : 'ft-text-down'}`}
+                    style={{fontSize:14,fontWeight:700,marginTop:2}}>
                     {s.direction === 'bullish' ? '▲' : '▼'}
                   </span>
-                  <span className="text-sm text-ft-slate leading-relaxed">{s.description}</span>
+                  <span className="ft-body">{s.description}</span>
                 </div>
               ))}
             </div>
@@ -457,20 +443,20 @@ export default function StockDetailClient({ code }: { code: string }) {
         )}
 
         {/* Tabs */}
-        <section className="bg-ft-white border border-ft-oyster">
+        <section className="ft-bg-white ft-border">
           <FTTabBar active={tab} onChange={setTab} />
-          <div className="min-h-[300px]">
+          <div style={{minHeight:300}}>
             {tab === 'signals' && MOCK_SIGNALS.map(s => <FTSignal key={s.id} signal={s} />)}
             {tab === 'news' && MOCK_NEWS.map(n => <FTNews key={n.id} item={n} />)}
-            {tab === 'financial' && <div className="p-4"><FTFinancialTable data={MOCK_FINANCIAL} /></div>}
-            {tab === 'peers' && <div className="p-4"><FTPeers peers={MOCK_PEERS} target={stock} /></div>}
+            {tab === 'financial' && <FTFinancialTable data={MOCK_FINANCIAL} />}
+            {tab === 'peers' && <FTPeers peers={MOCK_PEERS} target={stock} />}
           </div>
         </section>
 
       </main>
 
-      <footer className="border-t border-ft-oyster mt-6">
-        <div className="max-w-[740px] mx-auto px-5 py-4 text-xs text-ft-light">
+      <footer className="ft-border-t ft-mt-6">
+        <div className="ft-container ft-py-4 ft-micro" style={{color:'#999'}}>
           {stock.name} · {stock.industry_sw1} · {stock.industry_sw2}
         </div>
       </footer>
