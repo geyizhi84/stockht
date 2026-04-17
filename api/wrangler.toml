@@ -5,7 +5,7 @@ compatibility_date = "2024-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "stockht-db"
-database_id = "placeholder-replace-after-create"
+database_id = "f65c9d07-da46-4258-9bf4-e2e144835b7a"
 
 [vars]
 ENVIRONMENT = "development"
