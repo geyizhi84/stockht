@@ -1,0 +1,31 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build
+.next/
+out/
+dist/
+.vercel/
+
+# Env
+.env
+.env.local
+.env.production
+
+# D1
+.wrangler/
+
+# Python
+collector/__pycache__/
+collector/*.pyc
+collector/venv/
+collector/data/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
